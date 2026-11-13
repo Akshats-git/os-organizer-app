@@ -20,7 +20,8 @@
     "sync": "tsx scripts/sync.ts",
     "bot": "tsx bot/index.ts",
     "test": "tsx --test tests/*.test.ts",
-    "test:sync": "tsx scripts/test-sync.ts"
+    "test:sync": "tsx scripts/test-sync.ts",
+    "test:public": "tsx scripts/test-public.ts"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
