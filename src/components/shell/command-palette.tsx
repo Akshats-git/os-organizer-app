@@ -1,7 +1,7 @@
 "use client";
 
 import { Command } from "cmdk";
-import { CalendarDays, CornerDownLeft, ExternalLink, House, Inbox, Landmark, Moon, Plus, RefreshCw, Settings, Trophy, Waypoints } from "lucide-react";
+import { CalendarDays, CircleDot, CornerDownLeft, ExternalLink, House, Inbox, Landmark, Moon, Plus, RefreshCw, Settings, Trophy, Waypoints } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
@@ -121,6 +121,7 @@ export function CommandPalette({ open, onOpenChange, groups }: { open: boolean; 
                     <Command.Group heading="Go to">
                       <Item icon={<House className="size-4" />} onSelect={() => go("/")}>Today</Item>
                       <Item icon={<Waypoints className="size-4" />} onSelect={() => go("/lines")}>Lines</Item>
+                      <Item icon={<CircleDot className="size-4" />} onSelect={() => go("/issues")}>Find issues to take</Item>
                       <Item icon={<Inbox className="size-4" />} onSelect={() => go("/inbox")}>Inbox</Item>
                       <Item icon={<CalendarDays className="size-4" />} onSelect={() => go("/programs")}>Programs</Item>
                       <Item icon={<Trophy className="size-4" />} onSelect={() => go("/portfolio")}>Portfolio</Item>

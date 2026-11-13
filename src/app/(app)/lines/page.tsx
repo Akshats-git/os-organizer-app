@@ -30,9 +30,12 @@ export default async function LinesPage(props: PageProps<"/lines">) {
               `${inMotion(lines)} loop${inMotion(lines) === 1 ? "" : "s"} in motion across ${lines.length} repo${lines.length === 1 ? "" : "s"}.`}
           </p>
         </div>
-        <Suspense>
-          <AddRepoButton programs={programs.map((p) => ({ id: p.id, name: p.name }))} />
-        </Suspense>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/issues" className="btn btn-quiet">Find issues</Link>
+          <Suspense>
+            <AddRepoButton programs={programs.map((p) => ({ id: p.id, name: p.name }))} />
+          </Suspense>
+        </div>
       </header>
 
       {lines.length === 0 ? (

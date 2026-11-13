@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { contacts, events, inbox, loops, orgs, programEvents, programs, repos, settings, snoozes } from "@/db/schema";
 import { computeActions } from "./next-actions";
 import { TEMPLATE_KEYS, templateSettingKey, type Templates } from "./templates";
+import { findIssues } from "./issues";
 import { groupByProgram } from "./programs";
 import { dailyActivity, presenceLevel, presenceScore } from "./presence";
 
@@ -254,4 +255,16 @@ export async function getPortfolio() {
     .slice(0, 80)
     .map((e) => ({ id: e.id, kind: e.kind, title: e.title, url: e.url, occurredAt: e.occurredAt, repo: byRepo.get(e.repoId)! }));
   return { repos: perRepo, history };
+}
+
+/** Open, claimable issues across your lines. Demo repos aren't on GitHub, so they are skipped. */
+export async function getIssueFeed() {
+  const [list, loopRows] = await Promise.all([getRepoList(), db.select().from(loops)]);
+  const real = list.filter((l) => !l.org.isDemo);
+  const results = await findIssues(real.map((l) => l.repo), loopRows);
+  return {
+    demoOnly: list.length > 0 && real.length === 0,
+    hasToken: Boolean(process.env.GITHUB_TOKEN),
+    sections: real.map((l) => ({ ...l, ...results.find((r) => r.repoId === l.repo.id)! })),
+  };
 }

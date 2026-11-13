@@ -40,7 +40,11 @@ async function resolveProgram(id?: string | null) {
   return program?.id ?? null;
 }
 
-export async function startLoop(input: { repoId: number; title: string; link?: string }): Promise<ActionResult> {
+/**
+ * `atStart` keeps the loop at the repo's first station even when the link is an
+ * issue, so an issue you found but haven't asked about yet still begins at Ask.
+ */
+export async function startLoop(input: { repoId: number; title: string; link?: string; atStart?: boolean }): Promise<ActionResult> {
   await requireAuth();
   const title = input.title.trim();
   if (!title) return fail("Give the loop a short name, like the issue title.");
@@ -51,6 +55,7 @@ export async function startLoop(input: { repoId: number; title: string; link?: s
   const values: typeof loops.$inferInsert = { repoId: repo.id, title, stage: WORKFLOW_STATIONS[repo.workflow][0] };
 
   if (link?.kind === "github-pr") Object.assign(values, { stage: "pr", prNumber: link.number, prAt: now, reviewState: "waiting" });
+  else if (link?.kind === "github-issue" && input.atStart) Object.assign(values, { issueNumber: link.number, [STAMP[values.stage]]: now });
   else if (link?.kind === "github-issue") Object.assign(values, { stage: "issue", issueNumber: link.number, issueAt: now });
   else if (link?.kind === "discord-message") Object.assign(values, { stage: "ask", askUrl: link.url, askedAt: now });
   else values[STAMP[values.stage] as "askedAt"] = now;

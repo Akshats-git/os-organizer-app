@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { events, inbox, loops, orgs, repos, settings, type Loop, type Repo, type RepoRules } from "@/db/schema";
 import { notifyDiscord } from "./notify";
 
-const API = "https://api.github.com";
+const API = process.env.GITHUB_API_URL ?? "https://api.github.com";
 const WEEK = 7 * 86_400_000;
 
 function token() {

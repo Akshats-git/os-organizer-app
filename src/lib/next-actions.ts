@@ -155,7 +155,7 @@ export function computeActions(
       id: `cold-${r.id}`, repoId: r.id, tone: quiet > 10 ? "soon" : "nudge",
       title: `Start something new in ${r.name}`,
       detail: quiet === Infinity ? "Nothing here yet. Find a good first issue." : `Last activity ${Math.floor(quiet)} days ago. Pick an issue before the line goes cold.`,
-      since: last, href: ghUrl(r.owner, r.name, "/issues?q=is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee"), cta: "Find an issue",
+      since: last, href: `/issues#${r.slug}`, cta: "Find an issue",
     });
   }
 
