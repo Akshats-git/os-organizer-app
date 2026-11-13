@@ -128,6 +128,21 @@ export const CADENCE_TONE: Record<CadenceKey, Cadence["tone"]> = {
   lapsed: "quiet",
 };
 
+// ---------- tech filters ----------
+
+export const MAX_TECH_FILTERS = 6;
+
+/** The `tech` URL parameter holds several technologies, comma separated. */
+export const techList = (value?: string | null) =>
+  value ? [...new Set(value.split(",").map((t) => t.trim()).filter(Boolean))].slice(0, MAX_TECH_FILTERS) : [];
+
+/** Add the technology if it is not selected, remove it if it is. Undefined when none remain. */
+export function toggleTech(current: string | undefined, key: string) {
+  const list = techList(current);
+  const next = list.includes(key) ? list.filter((t) => t !== key) : [...list, key].slice(-MAX_TECH_FILTERS);
+  return next.length ? next.join(",") : undefined;
+}
+
 // ---------- tech labels ----------
 
 const TECH_LABELS: Record<string, string> = {

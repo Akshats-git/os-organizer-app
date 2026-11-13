@@ -11,6 +11,8 @@ import {
   isDirProgram,
   orgColorIndex,
   techLabel,
+  techList,
+  toggleTech,
   type CadenceKey,
   type DirProgram,
 } from "@/lib/directory-shared";
@@ -29,7 +31,7 @@ export function parseParams(sp: Record<string, string | string[] | undefined>): 
   return {
     q: first(sp.q)?.slice(0, 80) || undefined,
     program: program && isDirProgram(program) ? program : undefined,
-    tech: first(sp.tech)?.slice(0, 40) || undefined,
+    tech: techList(first(sp.tech)).join(",") || undefined,
     cadence: cadence && (CADENCE_ORDER as string[]).includes(cadence) ? (cadence as CadenceKey) : undefined,
     sort: sort && (SORTS as readonly string[]).includes(sort) ? (sort as Sort) : undefined,
     page: Number.isInteger(page) && page > 1 ? page : undefined,
@@ -43,7 +45,7 @@ function href(base: string, current: Params, change: Partial<Params>) {
   if (next.program) qs.set("program", next.program);
   if (next.tech) qs.set("tech", next.tech);
   if (next.cadence) qs.set("cadence", next.cadence);
-  if (next.sort && next.sort !== "regular") qs.set("sort", next.sort);
+  if (next.sort) qs.set("sort", next.sort);
   if (next.page) qs.set("page", String(next.page));
   const s = qs.toString();
   return s ? `${base}?${s}` : base;
@@ -91,6 +93,7 @@ export function OrgDirectory({
   const at = (change: Partial<Params>) => href(basePath, fixedProgram ? { ...current, program: undefined } : current, change);
   // Open orgs remember this exact view, so the back link can restore the filters and page.
   const listHref = at({ page: result.page > 1 ? result.page : undefined });
+  const picked = result.picked;
   const topTech = result.techs.slice(0, 12);
   const moreTech = result.techs.slice(12);
 
@@ -134,16 +137,16 @@ export function OrgDirectory({
           ))}
         </nav>
 
-        {result.techs.length > 0 && (
+        {(result.techs.length > 0 || picked.length > 0) && (
           <nav aria-label="Filter by technology" className="flex flex-wrap items-center gap-2">
             <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-ink-3">Tech</span>
-            <Chip to={at({ tech: undefined })} on={!current.tech}>Any</Chip>
-            {current.tech && !result.techs.some((t) => t.key === current.tech) && (
-              <Chip to={at({ tech: current.tech })} on>{techLabel(current.tech)}</Chip>
-            )}
+            <Chip to={at({ tech: undefined })} on={picked.length === 0}>Any</Chip>
+            {picked.filter((t) => !result.techs.some((x) => x.key === t)).map((t) => (
+              <Chip key={t} to={at({ tech: toggleTech(current.tech, t) })} on>{techLabel(t)}</Chip>
+            ))}
             {topTech.map(({ key, count }) => (
-              <Chip key={key} to={at({ tech: key })} on={current.tech === key}>
-                {techLabel(key)} <Count n={count} on={current.tech === key} />
+              <Chip key={key} to={at({ tech: toggleTech(current.tech, key) })} on={picked.includes(key)}>
+                {techLabel(key)} <Count n={count} on={picked.includes(key)} />
               </Chip>
             ))}
             {moreTech.length > 0 && (
@@ -152,12 +155,13 @@ export function OrgDirectory({
                   {moreTech.length} more
                 </summary>
                 {moreTech.map(({ key, count }) => (
-                  <Chip key={key} to={at({ tech: key })} on={current.tech === key}>
-                    {techLabel(key)} <Count n={count} on={current.tech === key} />
+                  <Chip key={key} to={at({ tech: toggleTech(current.tech, key) })} on={picked.includes(key)}>
+                    {techLabel(key)} <Count n={count} on={picked.includes(key)} />
                   </Chip>
                 ))}
               </details>
             )}
+            {picked.length < 2 && <span className="text-xs text-ink-3">Pick several to rank organizations by how many you know.</span>}
           </nav>
         )}
       </div>
@@ -176,13 +180,13 @@ export function OrgDirectory({
         </p>
         <nav aria-label="Sort" className="flex items-center gap-1 text-xs text-ink-3">
           Sort
-          {SORTS.map((s) => (
+          {SORTS.filter((s) => s !== "match" || picked.length > 1).map((s) => (
             <Link
               key={s}
               href={at({ sort: s })}
               scroll={false}
-              aria-current={(current.sort ?? "regular") === s ? "true" : undefined}
-              className={clsx("rounded px-1.5 py-0.5 transition-colors", (current.sort ?? "regular") === s ? "bg-panel-2 font-semibold text-ink" : "hover:text-ink")}
+              aria-current={result.sort === s ? "true" : undefined}
+              className={clsx("rounded px-1.5 py-0.5 transition-colors", result.sort === s ? "bg-panel-2 font-semibold text-ink" : "hover:text-ink")}
             >
               {SORT_LABEL[s]}
             </Link>
@@ -208,7 +212,10 @@ export function OrgDirectory({
                   </span>
                   {o.tagline && <span className="block truncate text-sm text-ink-2">{o.tagline}</span>}
                   {o.tech.length > 0 && (
-                    <span className="mt-1.5 flex flex-wrap gap-1.5">
+                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                      {picked.length > 1 && (
+                        <span className="numerals text-xs font-semibold text-ok">{o.matched.length} of {picked.length}</span>
+                      )}
                       {o.tech.map((t) => <TechChip key={t}>{techLabel(t)}</TechChip>)}
                     </span>
                   )}

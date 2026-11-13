@@ -14,6 +14,7 @@ import {
   type DirFile,
   type DirOrgRaw,
   type DirProgram,
+  techList,
 } from "./directory-shared";
 
 const FILE = raw as unknown as DirFile;
@@ -136,11 +137,13 @@ export type OrgRow = {
   cadence: Cadence;
   projects: number;
   tech: string[];
+  /** Which of the technologies you picked this organization uses. */
+  matched: string[];
 };
 
-export const SORTS = ["regular", "projects", "name"] as const;
+export const SORTS = ["match", "regular", "projects", "name"] as const;
 export type Sort = (typeof SORTS)[number];
-export const SORT_LABEL: Record<Sort, string> = { regular: "Most regular", projects: "Most projects", name: "A to Z" };
+export const SORT_LABEL: Record<Sort, string> = { match: "Best match", regular: "Most regular", projects: "Most projects", name: "A to Z" };
 
 export type DirectoryQuery = {
   program?: DirProgram | null;
@@ -151,8 +154,10 @@ export type DirectoryQuery = {
   page?: number;
 };
 
-function rowOf(v: OrgView, scope: DirProgram | null): OrgRow {
+function rowOf(v: OrgView, scope: DirProgram | null, picked: string[] = []): OrgRow {
   const rec = scope ? v.records.find((r) => r.id === scope) : null;
+  const mine = new Set(v.tech.map(([t]) => t));
+  const matched = picked.filter((t) => mine.has(t));
   return {
     id: v.raw.id,
     name: v.raw.name,
@@ -163,7 +168,9 @@ function rowOf(v: OrgView, scope: DirProgram | null): OrgRow {
     years: rec ? rec.years : v.years,
     cadence: rec ? rec.cadence : v.cadence,
     projects: rec ? rec.projects : v.projects,
-    tech: v.tech.slice(0, 4).map(([t]) => t),
+    // Show the technologies you asked about first, so the match is visible at a glance.
+    tech: [...matched, ...v.tech.map(([t]) => t).filter((t) => !matched.includes(t))].slice(0, Math.max(4, matched.length)),
+    matched,
   };
 }
 
@@ -172,15 +179,17 @@ export type Facet<K extends string = string> = { key: K; count: number };
 export function queryOrgs(query: DirectoryQuery) {
   const scope = query.program ?? null;
   const q = (query.q ?? "").trim().toLowerCase();
-  const sort = query.sort ?? "regular";
+  const picked = techList(query.tech);
+  // With several technologies picked, the useful order is how many each org uses.
+  const sort = query.sort ?? (picked.length > 1 ? "match" : "regular");
 
   const inScope = VIEWS.filter((v) => !scope || v.records.some((r) => r.id === scope));
-  const rows = inScope.map((v) => ({ v, row: rowOf(v, scope) }));
+  const rows = inScope.map((v) => ({ v, row: rowOf(v, scope, picked) }));
 
   // Facets count against the search text so the chips never promise an empty page,
   // but ignore their own dimension so you can swap one choice for another.
   const matchesText = ({ v }: { v: OrgView }) => !q || q.split(/\s+/).every((word) => v.haystack.includes(word));
-  const matchesTech = ({ v }: { v: OrgView }) => !query.tech || v.tech.some(([t]) => t === query.tech);
+  const matchesTech = ({ row }: { row: OrgRow }) => !picked.length || row.matched.length > 0;
   const matchesCadence = ({ row }: { row: OrgRow }) => !query.cadence || row.cadence.key === query.cadence;
 
   const base = rows.filter(matchesText);
@@ -190,12 +199,14 @@ export function queryOrgs(query: DirectoryQuery) {
   for (const r of base.filter(matchesCadence)) for (const [t] of r.v.tech.slice(0, 12)) techCounts.set(t, (techCounts.get(t) ?? 0) + 1);
 
   const matched = base.filter(matchesTech).filter(matchesCadence);
+  const regular = (a: (typeof rows)[number], b: (typeof rows)[number]) =>
+    b.row.years.length - a.row.years.length ||
+    (b.row.years.at(-1) ?? 0) - (a.row.years.at(-1) ?? 0) ||
+    b.row.projects - a.row.projects ||
+    a.row.name.localeCompare(b.row.name);
   const cmp: Record<Sort, (a: (typeof rows)[number], b: (typeof rows)[number]) => number> = {
-    regular: (a, b) =>
-      b.row.years.length - a.row.years.length ||
-      (b.row.years.at(-1) ?? 0) - (a.row.years.at(-1) ?? 0) ||
-      b.row.projects - a.row.projects ||
-      a.row.name.localeCompare(b.row.name),
+    match: (a, b) => b.row.matched.length - a.row.matched.length || regular(a, b),
+    regular,
     projects: (a, b) => b.row.projects - a.row.projects || a.row.name.localeCompare(b.row.name),
     name: (a, b) => a.row.name.localeCompare(b.row.name),
   };
@@ -206,6 +217,9 @@ export function queryOrgs(query: DirectoryQuery) {
   const win = scope ? WINDOWS[scope] : null;
 
   return {
+    /** The order actually used, which defaults to best match once several technologies are picked. */
+    sort,
+    picked,
     total: matched.length,
     scopeTotal: inScope.length,
     page,
