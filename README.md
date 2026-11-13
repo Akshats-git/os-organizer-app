@@ -1,9 +1,27 @@
 # OS Organizer
 
+[![CI](https://github.com/Akshats-git/os-organizer-app/actions/workflows/ci.yml/badge.svg)](https://github.com/Akshats-git/os-organizer-app/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-14223d.svg)](LICENSE)
+
 A personal command center for open source program prep (GSoC, LFX, Summer of Bitcoin, Outreachy, ESoC).
 
 Every repo you target is a **line**. Every contribution is a **loop** that travels its stations:
 **Ask → Approved → Issue → PR → Merged**. Repos that don't need an ask start later on the line.
+
+![Lines: each repo is a metro line, each contribution a train moving toward Merged](docs/screenshots/lines.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/today.png" alt="Today: what needs you now, ranked"></td>
+    <td width="50%"><img src="docs/screenshots/repo.png" alt="A repo page: timeline, maintainer rhythm, pre-PR checklist"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/directory.png" alt="The org directory: 720 organizations with tech stack and how often they return"></td>
+    <td><img src="docs/screenshots/lines-dark.png" alt="Lines in dark mode"></td>
+  </tr>
+</table>
+
+**Try the directory without installing anything:** the org and program pages need no login and no setup. Run the app and open `/orgs`.
 
 ## What it does
 
@@ -16,6 +34,8 @@ Every repo you target is a **line**. Every contribution is a **loop** that trave
 - **⌘K**: jump anywhere, or paste a GitHub or Discord link to start a loop from it.
 
 ## Run it
+
+You need Node 22 or newer and [pnpm](https://pnpm.io). Nothing else: GitHub, Discord and Gmail are optional, and the demo data shows every screen.
 
 ```bash
 pnpm install
@@ -33,10 +53,15 @@ pnpm dev
 | `pnpm db:reset` | Wipes and reseeds demo data |
 | `pnpm test:sync` | Offline test of the GitHub sync logic |
 | `pnpm db:push-data` | Copies your local data into a hosted database |
+| `pnpm dates:sync` | Merges the committed program dates into your database (never overwrites a date you confirmed) |
+
+## Program dates
+
+Program dates are shared data in [`src/data/program-dates.json`](src/data/program-dates.json), marked `estimated` until the program announces them. `pnpm db:seed` loads them, and `pnpm dates:sync` merges updates into an existing database: it adds new dates and moves ones you still have marked estimated, but never touches a date you confirmed or typed yourself. When a program publishes real dates, send a pull request that sets `"estimated": false` and links the announcement.
 
 ## Program directory
 
-`/programs/[id]` and `/orgs` describe GSoC, LFX, Summer of Bitcoin and Outreachy and list every organization that has taken part, with its tech stack and how regularly it comes back. The data is committed in `src/data/directory/directory.json`, so it needs no database and no network at runtime.
+`/programs/[id]` and `/orgs` describe GSoC, LFX, Summer of Bitcoin and Outreachy and list every organization that has taken part, with its tech stack and how regularly it comes back. The data is committed in `src/data/directory/directory.json`, so it needs no database and no network at runtime. These pages are **public**: anyone can read them without signing in, and they never show your repos (visitors get a bare shell with no sidebar). Set `PUBLIC_DIRECTORY=off` to put them behind the login too.
 
 ```bash
 pnpm directory:build           # refetch public sources (cached in .cache/), rewrite the JSON
@@ -47,7 +72,9 @@ Run it once per cycle. Sources are the GSoC archive API, the LFX Mentorship API,
 
 ## Deploy (free)
 
-The web app runs on **Vercel** and the database on **Turso** (hosted libSQL, the same engine as the local file). Both have free plans.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAkshats-git%2Fos-organizer-app&env=DATABASE_URL,DATABASE_AUTH_TOKEN,APP_PASSWORD,SESSION_SECRET,INGEST_SECRET,GITHUB_TOKEN&envDescription=A%20Turso%20database%2C%20a%20login%20password%2C%20random%20secrets%20and%20a%20GitHub%20token&envLink=https%3A%2F%2Fgithub.com%2FAkshats-git%2Fos-organizer-app%23deploy-free)
+
+The web app runs on **Vercel** and the database on **Turso** (hosted libSQL, the same engine as the local file). Both have free plans. After the first deploy, open **Settings**: its setup check lists what is still missing. A fresh hosted database starts with no programs, so run `pnpm dates:sync` against it once (set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` in your shell first).
 
 1. **Database.** Create a Turso database and copy its URL (`libsql://…`) and a token. Then copy your local data across:
    ```bash
@@ -78,3 +105,11 @@ Theme "Platform": transit signage. Concrete page (`#E7EBEF`), signal-navy ink (`
 ## Stack
 
 Next.js 16 (App Router, server actions), React 19, Tailwind CSS 4, Motion, Drizzle ORM on libSQL/SQLite, cmdk, discord.js.
+
+## Contributing
+
+Ideas, bug reports and pull requests are welcome, and so are small ones: fixing a program date or a wrongly merged organization is a good first contribution. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, where things live and the ground rules. Open an issue with the templates for bugs, ideas or data fixes.
+
+## License
+
+[MIT](LICENSE)
