@@ -2,10 +2,11 @@
  * Offline check of the GitHub sync logic against canned API responses.
  * Run: pnpm test:sync
  */
-import { rmSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const DB = "./data/test-sync.db";
+mkdirSync("data", { recursive: true });
 rmSync(DB, { force: true });
 process.env.DATABASE_URL = `file:${DB}`;
 process.env.GITHUB_TOKEN = "test-token";
