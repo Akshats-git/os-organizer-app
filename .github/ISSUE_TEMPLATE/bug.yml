@@ -1,0 +1,23 @@
+name: Bug report
+description: Something looks wrong or doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got. Screenshots help.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options: [Today, Lines, Repo page, Portfolio, Inbox, Programs, Orgs directory, GitHub sync, Discord bot, Gmail script, Deploy, Other]
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Setup
+      description: "Local or Vercel, browser, and whether you use Turso."

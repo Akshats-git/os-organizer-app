@@ -1,0 +1,23 @@
+name: Wrong date or organization data
+description: A program date is off, or an organization is merged, split or misnamed in the directory
+labels: [data]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options: [Program date, Organization merged with another, Organization should be merged, Missing organization, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Which program, organization or date, and what it should say.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Link to the official announcement or page.
