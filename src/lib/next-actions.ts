@@ -1,5 +1,6 @@
 import type { Contact, Event, InboxItem, Loop, Repo } from "@/db/schema";
 import { ghUrl } from "./links";
+import { DEFAULT_TEMPLATES, fillTemplate, type Templates } from "./templates";
 import { daysSince } from "./time";
 
 export type Tone = "urgent" | "soon" | "nudge";
@@ -43,6 +44,7 @@ export function computeActions(
   inbox: InboxItem[],
   now = Date.now(),
   contacts: Contact[] = [],
+  templates: Partial<Templates> = {},
 ): { actions: Action[]; waiting: Waiting[] } {
   const actions: Action[] = [];
   const waiting: Waiting[] = [];
@@ -95,7 +97,7 @@ export function computeActions(
             title: `Ask for a review on #${l.prNumber}`,
             detail: `No maintainer activity for ${Math.floor(waited)} days. This repo usually replies within ${r.medianReviewHours ? Math.round(r.medianReviewHours / 24) + 1 : limit} days.`,
             since: waitedFrom, href: pr, cta: "Copy message",
-            draft: `Hi! Whenever you have a moment, could you take a look at #${l.prNumber} (${l.title})? I've addressed the earlier feedback and CI is green. Happy to change anything. Thanks!`,
+            draft: fillTemplate(templates.pr ?? DEFAULT_TEMPLATES.pr, { pr: l.prNumber ?? "", title: l.title }),
           });
         } else {
           waiting.push({
@@ -115,7 +117,7 @@ export function computeActions(
           title: "Follow up on your ask",
           detail: `“${l.title}” has had no reply for ${Math.floor(waited)} days. Reply in the same thread or try another maintainer.`,
           since: l.askedAt, href: l.askUrl, cta: "Copy message",
-          draft: `Hi again! Just following up on my message about ${l.title.toLowerCase()}. Is this something you'd like help with? If someone else is better to ask, I'm happy to check with them.`,
+          draft: fillTemplate(templates.ask ?? DEFAULT_TEMPLATES.ask, { title: l.title.toLowerCase() }),
         });
       } else {
         waiting.push({

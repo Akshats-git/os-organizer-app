@@ -5,9 +5,10 @@ import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/login/actions";
 import { DiscordMark, GitHubMark } from "@/components/icons";
-import { ClearDemoButton, SyncButton } from "@/components/settings-widgets";
+import { ClearDemoButton, SyncButton, TemplateEditor } from "@/components/settings-widgets";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
-import { getIntegrationStatus, getSetupChecks } from "@/lib/data";
+import { getIntegrationStatus, getSetupChecks, getTemplates } from "@/lib/data";
+import { TEMPLATE_KEYS } from "@/lib/templates";
 import { authMode } from "@/lib/session";
 import { ageLong } from "@/lib/time";
 
@@ -47,6 +48,7 @@ export default async function SettingsPage() {
   await connection();
   const s = await getIntegrationStatus();
   const checks = getSetupChecks(authMode());
+  const templates = await getTemplates();
   const missing = checks.filter((c) => c.required && !c.ok).length;
 
   return (
@@ -162,6 +164,22 @@ export default async function SettingsPage() {
             Set <Code>INGEST_SECRET</Code> before exposing the app beyond your machine. Without it, the inbox and sync endpoints only accept requests in development.
           </p>
         )}
+
+        <section className="panel p-5 sm:p-6" aria-labelledby="messages-title">
+          <h2 id="messages-title" className="type-display text-2xl">Follow-up messages</h2>
+          <p className="mb-4 mt-1 text-sm text-ink-2">What “Copy message” puts on your clipboard on the Today page. Write them the way you talk.</p>
+          <div className="space-y-5">
+            {TEMPLATE_KEYS.map((k) => <TemplateEditor key={k} templateKey={k} saved={templates[k]} />)}
+          </div>
+        </section>
+
+        <section className="panel p-5 sm:p-6" aria-labelledby="backup-title">
+          <h2 id="backup-title" className="type-display text-2xl">Your data</h2>
+          <p className="mb-4 mt-1 text-sm text-ink-2">
+            Everything in this app is yours. Download it as one JSON file, and restore it anywhere with <Code>pnpm db:import file.json</Code>. The file has no passwords or tokens.
+          </p>
+          <a href="/api/export" download className="btn btn-quiet">Download backup</a>
+        </section>
 
         <section className="panel p-5 sm:p-6">
           <h2 className="type-display text-2xl">Appearance</h2>

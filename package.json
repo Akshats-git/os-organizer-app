@@ -12,11 +12,14 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:reset": "tsx scripts/seed.ts --reset",
+    "db:export": "tsx scripts/export-data.ts",
+    "db:import": "tsx scripts/import-data.ts",
     "db:push-data": "tsx scripts/push-data.ts",
     "dates:sync": "tsx scripts/sync-dates.ts",
     "directory:build": "tsx scripts/build-directory.ts",
     "sync": "tsx scripts/sync.ts",
     "bot": "tsx bot/index.ts",
+    "test": "tsx --test tests/*.test.ts",
     "test:sync": "tsx scripts/test-sync.ts"
   },
   "dependencies": {

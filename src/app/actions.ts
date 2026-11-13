@@ -13,6 +13,7 @@ import { suggestCode } from "@/lib/lines";
 import { parseLink } from "@/lib/links";
 import { requireAuth } from "@/lib/require-auth";
 import { nextStage, WORKFLOW_STATIONS } from "@/lib/stages";
+import { MAX_TEMPLATE_LENGTH, TEMPLATE_KEYS, templateSettingKey, type TemplateKey } from "@/lib/templates";
 
 export type ActionResult = { ok: true; message: string } | { ok: false; message: string };
 
@@ -308,4 +309,18 @@ export async function clearDemoData(): Promise<ActionResult> {
   }
   await db.insert(settings).values({ key: "demo", value: "false" }).onConflictDoUpdate({ target: settings.key, set: { value: "false" } });
   return done("Demo data cleared. Add your first repo to start a line.");
+}
+
+/** Save an edited follow-up message. An empty value restores the default. */
+export async function saveTemplate(key: TemplateKey, text: string): Promise<ActionResult> {
+  await requireAuth();
+  if (!TEMPLATE_KEYS.includes(key)) return fail("Unknown template.");
+  const value = text.trim();
+  if (value.length > MAX_TEMPLATE_LENGTH) return fail(`Keep it under ${MAX_TEMPLATE_LENGTH} characters.`);
+  if (!value) {
+    await db.delete(settings).where(eq(settings.key, templateSettingKey(key)));
+    return done("Restored the default message.");
+  }
+  await db.insert(settings).values({ key: templateSettingKey(key), value }).onConflictDoUpdate({ target: settings.key, set: { value } });
+  return done("Saved. New drafts use this message.");
 }

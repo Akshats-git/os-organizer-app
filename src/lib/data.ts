@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gte, inArray, ne } from "drizzle-orm";
 import { db } from "@/db";
 import { contacts, events, inbox, loops, orgs, programEvents, programs, repos, settings, snoozes } from "@/db/schema";
 import { computeActions } from "./next-actions";
+import { TEMPLATE_KEYS, templateSettingKey, type Templates } from "./templates";
 import { groupByProgram } from "./programs";
 import { dailyActivity, presenceLevel, presenceScore } from "./presence";
 
@@ -11,6 +12,18 @@ const DAY = 86_400_000;
 export async function getSetting(key: string) {
   const row = await db.query.settings.findFirst({ where: eq(settings.key, key) });
   return row?.value ?? null;
+}
+
+/** The follow-up messages you have edited; anything missing falls back to the default. */
+export async function getTemplates(): Promise<Partial<Templates>> {
+  const rows = await db.select().from(settings);
+  const byKey = new Map(rows.map((r) => [r.key, r.value]));
+  const out: Partial<Templates> = {};
+  for (const k of TEMPLATE_KEYS) {
+    const v = byKey.get(templateSettingKey(k));
+    if (v?.trim()) out[k] = v;
+  }
+  return out;
 }
 
 export async function getRepoList() {
@@ -66,6 +79,7 @@ export async function getNetwork() {
     inboxRows,
     Date.now(),
     contactRows,
+    await getTemplates(),
   );
   const snoozed = new Set(snoozeRows.map((s) => s.actionId));
   const actions = allActions.filter((a) => !snoozed.has(a.id));
