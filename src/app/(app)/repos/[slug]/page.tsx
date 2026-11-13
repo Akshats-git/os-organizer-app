@@ -199,8 +199,8 @@ export default async function RepoPage(props: PageProps<"/repos/[slug]">) {
                     local = c.timezone ? new Date().toLocaleTimeString("en-US", { timeZone: c.timezone, hour: "numeric", minute: "2-digit" }) : null;
                   } catch {}
                   return (
-                    <li key={c.id} className="flex items-center gap-3 py-2.5">
-                      <span className="min-w-0 flex-1">
+                    <li key={c.id} className="py-3">
+                      <span className="block min-w-0">
                         <span className="block text-sm font-semibold">
                           {c.name} {c.handle && <span className="font-normal text-ink-3">{c.handle}</span>}
                         </span>
@@ -208,7 +208,7 @@ export default async function RepoPage(props: PageProps<"/repos/[slug]">) {
                           {[c.role, local && `${local} for them`, c.lastContactAt && `last talked ${age(c.lastContactAt)} ago`, c.followUpAt && `follow up ${formatDate(c.followUpAt)}`].filter(Boolean).join(", ")}
                         </span>
                       </span>
-                      <TouchContact id={c.id} followUpAt={c.followUpAt} />
+                      <TouchContact id={c.id} followUpAt={c.followUpAt} className="mt-2" />
                     </li>
                   );
                 })}

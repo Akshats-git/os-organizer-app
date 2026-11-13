@@ -224,10 +224,10 @@ export function AddContact({ orgId }: { orgId: number }) {
   );
 }
 
-export function TouchContact({ id, followUpAt }: { id: number; followUpAt?: string | null }) {
+export function TouchContact({ id, followUpAt, className }: { id: number; followUpAt?: string | null; className?: string }) {
   const { run, pending } = useAction();
   return (
-    <span className="flex shrink-0 items-center gap-1">
+    <span className={clsx("flex flex-wrap items-center gap-1", className)}>
       <select
         aria-label="Remind me to follow up"
         disabled={pending}
