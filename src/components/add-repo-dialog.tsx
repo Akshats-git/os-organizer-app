@@ -18,7 +18,7 @@ export function AddRepoButton({ programs }: { programs: { id: string; name: stri
   const setOpen = (o: boolean) => {
     const next = new URLSearchParams(params);
     if (o) next.set("add", "1");
-    else next.delete("add");
+    else for (const k of ["add", "org", "github", "program", "chat"]) next.delete(k);
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
@@ -28,16 +28,27 @@ export function AddRepoButton({ programs }: { programs: { id: string; name: stri
       <button onClick={() => setOpen(true)} className="btn btn-primary">
         <Plus className="size-4" strokeWidth={2.5} /> Add a repo
       </button>
-      <AnimatePresence>{open && <Dialog programs={programs} onClose={() => setOpen(false)} />}</AnimatePresence>
+      <AnimatePresence>
+        {open && (
+          <Dialog
+            programs={programs}
+            // The org page links here with its details filled in.
+            prefill={{ github: params.get("github") ?? "", org: params.get("org") ?? "", program: params.get("program"), chat: params.get("chat") ?? "" }}
+            onClose={() => setOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }
 
-function Dialog({ programs, onClose }: { programs: { id: string; name: string }[]; onClose: () => void }) {
+type Prefill = { github: string; org: string; program: string | null; chat: string };
+
+function Dialog({ programs, prefill, onClose }: { programs: { id: string; name: string }[]; prefill: Prefill; onClose: () => void }) {
   const router = useRouter();
   const { run, pending } = useAction();
   const [workflow, setWorkflow] = useState<Workflow>("ask-first");
-  const [chatUrl, setChatUrl] = useState("");
+  const [chatUrl, setChatUrl] = useState(prefill.chat);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -86,14 +97,14 @@ function Dialog({ programs, onClose }: { programs: { id: string; name: string }[
 
         <div className="mt-6 space-y-5">
           <Field label="GitHub repo" hint="A link or owner/name.">
-            <input name="github" required autoFocus placeholder="sympy/sympy" className="field" autoComplete="off" />
+            <input name="github" required autoFocus defaultValue={prefill.github} placeholder="sympy/sympy" className="field" autoComplete="off" />
           </Field>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Organization" hint="Defaults to the repo owner.">
-              <input name="orgName" placeholder="SymPy" className="field" />
+              <input name="orgName" defaultValue={prefill.org} placeholder="SymPy" className="field" />
             </Field>
             <Field label="Program" hint="Files the line under this program.">
-              <select name="programId" className="field" defaultValue="gsoc">
+              <select name="programId" className="field" defaultValue={prefill.program && programs.some((p) => p.id === prefill.program) ? prefill.program : "gsoc"}>
                 <option value="">None yet</option>
                 {programs.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
