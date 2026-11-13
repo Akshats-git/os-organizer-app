@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { db, schema } from "../src/db";
 import { sql } from "drizzle-orm";
+import { PROGRAM_DATE_EVENTS, PROGRAM_SEEDS } from "../src/lib/program-dates";
 
 const { programs, programEvents, orgs, repos, loops, events, inbox, contacts, settings } = schema;
 
@@ -24,32 +25,9 @@ async function main() {
     }
   }
 
-  await db.insert(programs).values([
-    { id: "gsoc", name: "Google Summer of Code", url: "https://summerofcode.withgoogle.com", summary: "12+ week paid projects with open source orgs. Orgs are announced first, then contributors apply with a proposal." },
-    { id: "lfx", name: "LFX Mentorship", url: "https://mentorship.lfx.linuxfoundation.org", summary: "Linux Foundation and CNCF projects, three terms a year. Apply per project with a resume and cover letter." },
-    { id: "sob", name: "Summer of Bitcoin", url: "https://www.summerofbitcoin.org", summary: "Bitcoin and Lightning projects. A qualification round comes before the proposal." },
-    { id: "outreachy", name: "Outreachy", url: "https://www.outreachy.org", summary: "Paid internships for people underrepresented in tech. Initial application, then a contribution period." },
-    { id: "esoc", name: "ESoC", url: null, summary: "Add this cycle's dates when they're published." },
-  ]);
-
-  await db.insert(programEvents).values([
-    { programId: "gsoc", title: "Orgs announced", date: "2027-02-24", kind: "announce", estimated: true },
-    { programId: "gsoc", title: "Contributor applications open", date: "2027-03-15", kind: "open", estimated: true },
-    { programId: "gsoc", title: "Proposal deadline", date: "2027-03-30", kind: "deadline", estimated: true },
-    { programId: "gsoc", title: "Accepted projects announced", date: "2027-05-06", kind: "result", estimated: true },
-    { programId: "gsoc", title: "Coding begins", date: "2027-06-01", kind: "coding", estimated: true },
-    { programId: "lfx", title: "Spring term applications open", date: "2027-01-27", kind: "open", estimated: true },
-    { programId: "lfx", title: "Spring term applications close", date: "2027-02-10", kind: "deadline", estimated: true },
-    { programId: "lfx", title: "Spring term begins", date: "2027-03-03", kind: "coding", estimated: true },
-    { programId: "lfx", title: "Summer term applications close", date: "2027-05-13", kind: "deadline", estimated: true },
-    { programId: "sob", title: "Applications open", date: "2027-01-15", kind: "open", estimated: true },
-    { programId: "sob", title: "Qualification round ends", date: "2027-02-28", kind: "deadline", estimated: true },
-    { programId: "sob", title: "Proposal deadline", date: "2027-04-05", kind: "deadline", estimated: true },
-    { programId: "sob", title: "Results", date: "2027-05-01", kind: "result", estimated: true },
-    { programId: "outreachy", title: "Initial applications open", date: "2027-01-13", kind: "open", estimated: true },
-    { programId: "outreachy", title: "Initial applications close", date: "2027-02-03", kind: "deadline", estimated: true },
-    { programId: "outreachy", title: "Final applications due", date: "2027-04-01", kind: "deadline", estimated: true },
-  ]);
+  // Programs and their dates live in src/data/program-dates.json so everyone shares one copy.
+  await db.insert(programs).values(PROGRAM_SEEDS);
+  await db.insert(programEvents).values(PROGRAM_DATE_EVENTS);
 
   const orgRows = await db
     .insert(orgs)
