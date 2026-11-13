@@ -10,6 +10,8 @@ import { LineBullet } from "@/components/line-bullet";
 import { ProgramPlate } from "@/components/program-sign";
 import { getOrg, getTrackedLines, getWindows, OVERALL_FIRST } from "@/lib/directory";
 import { DIR_PROGRAM_LABEL, DIR_PROJECT_NOTE, safeListHref, techLabel } from "@/lib/directory-shared";
+import { isSignedIn } from "@/lib/require-auth";
+import { REPO_URL } from "@/lib/site";
 
 export async function generateMetadata(props: PageProps<"/orgs/[id]">): Promise<Metadata> {
   const { id } = await props.params;
@@ -27,7 +29,8 @@ export default async function OrgPage(props: PageProps<"/orgs/[id]">) {
   const listHref = safeListHref((await props.searchParams).from);
   const fromQuery = listHref ? `?from=${encodeURIComponent(listHref)}` : "";
   const { org, records, cadence, tech, projectYears, similar } = data;
-  const tracked = await getTrackedLines(org);
+  const signedIn = await isSignedIn();
+  const tracked = signedIn ? await getTrackedLines(org) : [];
   const windows = getWindows();
   const axisLast = Math.max(...Object.values(windows).map((w) => w.latest));
   const maxTech = tech[0]?.[1] ?? 0;
@@ -39,6 +42,12 @@ export default async function OrgPage(props: PageProps<"/orgs/[id]">) {
   const links = candidates.filter((l, i) => candidates.findIndex((o) => o.url === l.url) === i);
   const years = data.years;
   const thisYear = years.at(-1);
+  // Pre-fill the add-repo dialog: the org's name, its repo when the source link is one, and the program it most recently joined.
+  const recent = [...records].sort((a, b) => Math.max(...b.years) - Math.max(...a.years))[0];
+  const repoLink = org.source?.match(/^https?:\/\/github\.com\/([^/?#]+\/[^/?#]+?)(?:\.git)?\/?$/i)?.[1];
+  const addParams = new URLSearchParams({ add: "1", org: org.name });
+  if (repoLink) addParams.set("github", repoLink);
+  if (recent) addParams.set("program", recent.id);
 
   return (
     <>
@@ -147,27 +156,37 @@ export default async function OrgPage(props: PageProps<"/orgs/[id]">) {
         </div>
 
         <aside className="space-y-8">
-          <section aria-labelledby="mine-title" className="panel p-5">
-            <h2 id="mine-title" className="type-display text-xl">In your network</h2>
-            {tracked.length > 0 ? (
-              <ul className="mt-3 space-y-2">
-                {tracked.map((r) => (
-                  <li key={r.slug}>
-                    <Link href={`/repos/${r.slug}`} className="flex items-center gap-2.5 rounded-[var(--radius-control)] border border-rule-strong px-2.5 py-2 text-sm transition-colors hover:border-ink-3">
-                      <LineBullet code={r.code} colorIndex={r.colorIndex} size="sm" />
-                      <span className="font-semibold">{r.name}</span>
-                      <span className="text-xs text-ink-3">{r.owner}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <>
-                <p className="mt-1 text-sm text-ink-2">You are not tracking a repo for this organization.</p>
-                <Link href="/lines?add=1" className="btn btn-quiet mt-3 w-full">Add a repo as a line</Link>
-              </>
-            )}
-          </section>
+          {signedIn ? (
+            <section aria-labelledby="mine-title" className="panel p-5">
+              <h2 id="mine-title" className="type-display text-xl">In your network</h2>
+              {tracked.length > 0 ? (
+                <ul className="mt-3 space-y-2">
+                  {tracked.map((r) => (
+                    <li key={r.slug}>
+                      <Link href={`/repos/${r.slug}`} className="flex items-center gap-2.5 rounded-[var(--radius-control)] border border-rule-strong px-2.5 py-2 text-sm transition-colors hover:border-ink-3">
+                        <LineBullet code={r.code} colorIndex={r.colorIndex} size="sm" />
+                        <span className="font-semibold">{r.name}</span>
+                        <span className="text-xs text-ink-3">{r.owner}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <>
+                  <p className="mt-1 text-sm text-ink-2">You are not tracking a repo for this organization.</p>
+                  <Link href={`/lines?${addParams}`} className="btn btn-quiet mt-3 w-full">Add a repo as a line</Link>
+                </>
+              )}
+            </section>
+          ) : (
+            <section aria-labelledby="mine-title" className="panel p-5">
+              <h2 id="mine-title" className="type-display text-xl">Contributing here?</h2>
+              <p className="mt-1 text-sm text-ink-2">
+                OS Organizer turns this org&apos;s repo into a line and tracks each contribution from the first ask to the merged PR. It is free and runs on your own account.
+              </p>
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className="btn btn-quiet mt-3 w-full">Get your own copy</a>
+            </section>
+          )}
 
           {tech.length > 0 && (
             <section aria-labelledby="stack-title">

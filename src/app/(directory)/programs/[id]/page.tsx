@@ -13,6 +13,8 @@ import { getPrograms } from "@/lib/data";
 import { GENERATED_AT, getProgramOverview } from "@/lib/directory";
 import { CADENCE_LABEL, CADENCE_TONE, DIR_ORG_NOUN, DIR_PROGRAM_LABEL, DIR_PROJECT_NOTE, isDirProgram, techLabel, type Cadence } from "@/lib/directory-shared";
 import { programShortName } from "@/lib/programs";
+import { getPublicProgram } from "@/lib/program-dates";
+import { isSignedIn } from "@/lib/require-auth";
 import { daysUntil, formatDate } from "@/lib/time";
 
 export async function generateMetadata(props: PageProps<"/programs/[id]">): Promise<Metadata> {
@@ -29,8 +31,9 @@ const TONE_COLOR: Record<Cadence["tone"], string> = {
 export default async function ProgramPage(props: PageProps<"/programs/[id]">) {
   await connection();
   const { id } = await props.params;
-  const programs = await getPrograms();
-  const program = programs.find((p) => p.id === id);
+  const signedIn = await isSignedIn();
+  // Visitors see the shared, committed dates; the owner sees their own edited ones and lines.
+  const program = signedIn ? (await getPrograms()).find((p) => p.id === id) : getPublicProgram(id);
   if (!program) notFound();
 
   const profile = PROGRAM_PROFILES[id];
@@ -42,8 +45,8 @@ export default async function ProgramPage(props: PageProps<"/programs/[id]">) {
 
   return (
     <>
-      <Link href="/programs" className="link mb-5 inline-flex items-center gap-1.5 text-sm text-ink-2 no-underline hover:text-ink">
-        <ArrowLeft className="size-4" /> All programs
+      <Link href={signedIn ? "/programs" : "/orgs"} className="link mb-5 inline-flex items-center gap-1.5 text-sm text-ink-2 no-underline hover:text-ink">
+        <ArrowLeft className="size-4" /> {signedIn ? "All programs" : "All orgs"}
       </Link>
 
       <header className="mb-8 lg:mb-10">
@@ -175,7 +178,7 @@ export default async function ProgramPage(props: PageProps<"/programs/[id]">) {
             <section className="panel px-6 py-8 text-center">
               <p className="type-display text-xl">No organization history for {name} yet</p>
               <p className="mx-auto mt-1 max-w-[48ch] text-sm text-ink-2">
-                This program has no public archive to read from. Add its dates on the <Link href="/programs" className="link">Programs timeline</Link> and its description will appear here when it has one.
+                This program has no public archive to read from.{signedIn && <> Add its dates on the <Link href="/programs" className="link">Programs timeline</Link> and its description will appear here when it has one.</>}
               </p>
             </section>
           )}
@@ -199,7 +202,7 @@ export default async function ProgramPage(props: PageProps<"/programs/[id]">) {
           <section aria-labelledby="dates-title">
             <div className="flex items-baseline justify-between">
               <h2 id="dates-title" className="type-display text-xl">Dates</h2>
-              <Link href={`/programs#program-${id}`} className="link text-xs text-ink-2">Edit on timeline</Link>
+              {signedIn && <Link href={`/programs#program-${id}`} className="link text-xs text-ink-2">Edit on timeline</Link>}
             </div>
             {program.events.length > 0 ? (
               <ol className="mt-2 divide-y divide-rule border-y border-rule">
@@ -217,27 +220,29 @@ export default async function ProgramPage(props: PageProps<"/programs/[id]">) {
                 })}
               </ol>
             ) : (
-              <p className="mt-1 text-sm text-ink-2">No dates yet. Add them on the timeline when the program publishes them.</p>
+              <p className="mt-1 text-sm text-ink-2">No dates yet.{signedIn && " Add them on the timeline when the program publishes them."}</p>
             )}
           </section>
 
-          <section aria-labelledby="yours-title">
-            <h2 id="yours-title" className="type-display text-xl">Your lines</h2>
-            {program.repos.length > 0 ? (
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {program.repos.map((r) => (
-                  <li key={r.id}>
-                    <Link href={`/repos/${r.slug}`} className="flex items-center gap-2 rounded-[var(--radius-control)] border border-rule-strong px-2 py-1 text-sm transition-colors hover:border-ink-3">
-                      <LineBullet code={r.code} colorIndex={r.colorIndex} size="sm" />
-                      <span className="font-semibold">{r.name}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="mt-1 text-sm text-ink-2">None of your lines are aimed at {name} yet.</p>
-            )}
-          </section>
+          {signedIn && (
+            <section aria-labelledby="yours-title">
+              <h2 id="yours-title" className="type-display text-xl">Your lines</h2>
+              {program.repos.length > 0 ? (
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {program.repos.map((r) => (
+                    <li key={r.id}>
+                      <Link href={`/repos/${r.slug}`} className="flex items-center gap-2 rounded-[var(--radius-control)] border border-rule-strong px-2 py-1 text-sm transition-colors hover:border-ink-3">
+                        <LineBullet code={r.code} colorIndex={r.colorIndex} size="sm" />
+                        <span className="font-semibold">{r.name}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-sm text-ink-2">None of your lines are aimed at {name} yet.</p>
+              )}
+            </section>
+          )}
 
           {profile && profile.links.length > 0 && (
             <section aria-labelledby="links-title">

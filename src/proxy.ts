@@ -1,9 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { publicDirectoryEnabled } from "@/lib/site";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
+
+/** Reference pages with no private data: the org directory and each program's profile. */
+const PUBLIC_PATH = /^\/(orgs(\/[^/]+)?|programs\/[^/]+)\/?$/;
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (pathname === "/login") return NextResponse.next();
+  if (request.method === "GET" && publicDirectoryEnabled() && PUBLIC_PATH.test(pathname)) return NextResponse.next();
   if (await verifySession(request.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
 
   // Server actions are POSTs to the page; a redirect would confuse the client, so refuse plainly.
