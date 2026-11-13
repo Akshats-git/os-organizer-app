@@ -7,7 +7,7 @@ import { signOut } from "@/app/login/actions";
 import { DiscordMark, GitHubMark } from "@/components/icons";
 import { ClearDemoButton, SyncButton } from "@/components/settings-widgets";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
-import { getIntegrationStatus } from "@/lib/data";
+import { getIntegrationStatus, getSetupChecks } from "@/lib/data";
 import { authMode } from "@/lib/session";
 import { ageLong } from "@/lib/time";
 
@@ -46,6 +46,8 @@ function Code({ children }: { children: ReactNode }) {
 export default async function SettingsPage() {
   await connection();
   const s = await getIntegrationStatus();
+  const checks = getSetupChecks(authMode());
+  const missing = checks.filter((c) => c.required && !c.ok).length;
 
   return (
     <>
@@ -65,6 +67,29 @@ export default async function SettingsPage() {
       </header>
 
       <div className="grid max-w-3xl gap-5">
+        <section className="panel p-5 sm:p-6" aria-labelledby="setup-title">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 id="setup-title" className="type-display text-2xl">Setup check</h2>
+            <span className="ml-auto">
+              {missing === 0 ? <Status tone="ok">Ready</Status> : <Status tone="soon">{missing} to do</Status>}
+            </span>
+          </div>
+          <ul className="mt-4 divide-y divide-rule text-sm">
+            {checks.map((c) => (
+              <li key={c.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
+                <span aria-hidden className={clsx("mt-1.5 size-2 shrink-0 rounded-full", c.ok ? "bg-ok" : c.required ? "bg-soon" : "bg-ink-3")} />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold text-ink">
+                    {c.label}
+                    <span className="sr-only">{c.ok ? ", done" : ", needs attention"}</span>
+                  </span>
+                  <span className="block text-ink-2">{c.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <Integration
           icon={<GitHubMark className="size-5" />}
           title="GitHub"

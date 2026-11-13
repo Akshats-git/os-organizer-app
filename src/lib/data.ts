@@ -166,6 +166,39 @@ export async function getIntegrationStatus() {
   };
 }
 
+export type SetupCheck = { id: string; label: string; ok: boolean; detail: string; required: boolean };
+
+/** What a new install still needs, read from the environment, never from stored secrets. */
+export function getSetupChecks(auth: "open" | "locked" | "password"): SetupCheck[] {
+  const dbUrl = process.env.DATABASE_URL ?? "file:./data/os-organizer.db";
+  const hosted = Boolean(process.env.VERCEL);
+  const localFile = dbUrl.startsWith("file:");
+  return [
+    {
+      id: "db", label: "Database", required: true,
+      ok: !(hosted && localFile),
+      detail: hosted && localFile
+        ? "A file database is wiped on every deploy. Set DATABASE_URL and DATABASE_AUTH_TOKEN to a Turso database."
+        : localFile ? "Local SQLite file. Fine on your machine." : "Hosted libSQL (Turso).",
+    },
+    {
+      id: "login", label: "Sign-in", required: true,
+      ok: auth === "password" || auth === "open",
+      detail: auth === "password" ? "Password set." : auth === "open" ? "Open while developing. Set APP_PASSWORD and SESSION_SECRET before you deploy." : "Locked: set APP_PASSWORD and SESSION_SECRET so you can sign in.",
+    },
+    {
+      id: "secret", label: "Ingest secret", required: false,
+      ok: Boolean(process.env.INGEST_SECRET),
+      detail: process.env.INGEST_SECRET ? "Set." : "Needed once the bot, Gmail script or cron call this app from outside your machine.",
+    },
+    {
+      id: "github", label: "GitHub token", required: true,
+      ok: Boolean(process.env.GITHUB_TOKEN),
+      detail: process.env.GITHUB_TOKEN ? "Set." : "Add GITHUB_TOKEN so sync can move your loops forward.",
+    },
+  ];
+}
+
 export type PortfolioPr = { title: string; number: number; url: string; status: "merged" | "open" | "closed"; at: string | null };
 export type PortfolioRepo = {
   repoId: number; slug: string; code: string; colorIndex: number; owner: string; name: string; orgName: string;
