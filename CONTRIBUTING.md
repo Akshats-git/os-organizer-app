@@ -19,10 +19,12 @@ Before you open a pull request:
 ```bash
 pnpm lint
 pnpm typecheck
+pnpm test           # unit tests: Today rules, issue search, backup round trip
 pnpm test:sync      # offline test of the GitHub sync logic
+pnpm build && pnpm test:public   # the public pages show no private data
 ```
 
-CI runs the same three plus a production build.
+CI runs all of these. If you change how a Today action is chosen, add a case to `tests/next-actions.test.ts`.
 
 ## Easy first contributions
 
@@ -35,7 +37,9 @@ CI runs the same three plus a production build.
 
 | Path | What lives there |
 | --- | --- |
-| `src/lib/next-actions.ts` | The rules behind the Today list. Pure functions, easy to test. |
+| `src/lib/next-actions.ts` | The rules behind the Today list. Pure functions, covered by `tests/next-actions.test.ts`. |
+| `src/lib/issues.ts` | The unclaimed-issue search behind the Issues page. |
+| `src/lib/backup.ts` | JSON export and import of every table. |
 | `src/lib/github.ts` | GitHub sync: PRs, issues, reviews, contribution rules. |
 | `src/db/schema.ts` | Drizzle schema. Run `pnpm db:generate` after changing it and commit the migration. |
 | `src/app/(app)` | Pages behind the login. |

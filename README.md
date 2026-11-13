@@ -25,11 +25,13 @@ Every repo you target is a **line**. Every contribution is a **loop** that trave
 
 ## What it does
 
-- **Today**: what needs you now, ranked. Covers review comments, failing checks, merge conflicts, claims about to lapse, asks with no reply, PRs waiting past the repo's usual reply time, and lines going cold. Includes a "Copy message" draft for polite follow-ups. Snooze or dismiss anything for 1 to 30 days, and set reminders to follow up with a person.
+- **Today**: what needs you now, ranked. Covers review comments, failing checks, merge conflicts, claims about to lapse, asks with no reply, PRs waiting past the repo's usual reply time, and lines going cold. Includes a "Copy message" draft for polite follow-ups, which you can rewrite in Settings. Snooze or dismiss anything for 1 to 30 days, and set reminders to follow up with a person.
 - **Lines**: the network map. Select a train to move it along, link the issue or PR, or drop it.
+- **Issues**: open issues across your lines that nobody has claimed (no assignee, no linked PR, labelled "good first issue" or "help wanted"). **Track** starts a loop with the issue attached.
 - **Repo pages**: timeline, presence over 8 weeks, maintainer rhythm (median time to first reply), a pre-PR checklist read from `CONTRIBUTING.md` and the PR template (ticked per loop, so each PR keeps its own progress), people with their local time, setup notes, and a **proof pack** that copies your PRs as a Markdown table for proposals.
 - **Portfolio**: every PR, issue and review across all repos, with languages and a proposal-ready Markdown export.
 - **Inbox**: forwarded Discord messages, labelled Gmail threads and GitHub mentions. Filing one as an approval moves the waiting loop to *Approved*.
+- **Orgs**: 720 past GSoC, LFX, Summer of Bitcoin and Outreachy organizations. Pick several technologies and they are ranked by how many each one uses. No login needed.
 - **Programs**: a 12-month view of every program's dates, plus an `.ics` feed with claim deadlines.
 - **⌘K**: jump anywhere, or paste a GitHub or Discord link to start a loop from it.
 
@@ -51,7 +53,11 @@ pnpm dev
 | `pnpm sync` | One GitHub sync (put it in cron every 15 min) |
 | `pnpm bot` | Starts the Discord bot |
 | `pnpm db:reset` | Wipes and reseeds demo data |
+| `pnpm test` | Unit tests: Today rules, issue search, tech filters, backup round trip |
 | `pnpm test:sync` | Offline test of the GitHub sync logic |
+| `pnpm test:public` | After a build: checks public pages show no private data and private pages need the login |
+| `pnpm db:export [file]` | Writes all your data to a JSON file (also a download in Settings) |
+| `pnpm db:import file [--replace]` | Restores a backup into a migrated database |
 | `pnpm db:push-data` | Copies your local data into a hosted database |
 | `pnpm dates:sync` | Merges the committed program dates into your database (never overwrites a date you confirmed) |
 
