@@ -105,7 +105,7 @@ function ActionRow({ action: a, repo, since, onDone }: { action: Action; repo?: 
     <motion.li
       layout
       exit={{ opacity: 0, x: 24, transition: { duration: 0.18 } }}
-      className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:px-5"
+      className="glow flex flex-col gap-3 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:px-5"
     >
       <div className="flex min-w-0 flex-1 basis-0 gap-3.5">
         {repo ? <LineBullet code={repo.code} colorIndex={repo.colorIndex} className="mt-0.5" /> : <span className="size-7 shrink-0" />}

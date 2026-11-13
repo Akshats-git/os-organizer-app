@@ -99,7 +99,7 @@ export function OrgDirectory({
 
   return (
     <div>
-      <form action={basePath} method="get" role="search" className="flex flex-col gap-2 sm:flex-row">
+      <form action={basePath} method="get" role="search" className="flex flex-col gap-2 sm:flex-row lg:sticky lg:top-0 lg:z-20 lg:-mt-2 lg:bg-page/90 lg:py-2 lg:backdrop-blur">
         {!fixedProgram && current.program && <input type="hidden" name="program" value={current.program} />}
         {current.tech && <input type="hidden" name="tech" value={current.tech} />}
         {current.cadence && <input type="hidden" name="cadence" value={current.cadence} />}
@@ -166,7 +166,7 @@ export function OrgDirectory({
         )}
       </div>
 
-      <div className="mb-2 mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-rule pb-2">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-rule pb-2">
         <p className="text-sm text-ink-2" aria-live="polite">
           <span className="numerals text-base text-ink">{result.total}</span> of {result.scopeTotal} organizations
           {filtered && (
@@ -200,10 +200,10 @@ export function OrgDirectory({
           <p className="mx-auto mt-1 max-w-[44ch] text-sm text-ink-2">Try fewer filters, or search for a broader term like “python” or “data”.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-rule">
-          {result.rows.map((o) => (
-            <li key={o.id}>
-              <Link href={`/orgs/${o.id}?from=${encodeURIComponent(listHref)}`} className="group -mx-2 flex items-start gap-3 rounded-[var(--radius-control)] px-2 py-3 transition-colors hover:bg-panel-2">
+        <ul className="mt-3 grid gap-3 xl:grid-cols-2">
+          {result.rows.map((o, i) => (
+            <li key={o.id} className="rise" style={{ "--i": Math.min(i, 8) } as React.CSSProperties}>
+              <Link href={`/orgs/${o.id}?from=${encodeURIComponent(listHref)}`} className="panel glow group flex h-full items-start gap-3 p-4 transition-[border-color,transform] duration-200 hover:-translate-y-px hover:border-rule-strong">
                 <span className="mt-0.5"><OrgRoundel id={o.id} name={o.name} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">

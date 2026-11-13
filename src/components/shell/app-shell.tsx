@@ -1,13 +1,14 @@
 "use client";
 
 import clsx from "clsx";
-import { CalendarDays, House, Inbox, Landmark, Search, Settings, Trophy, Waypoints } from "lucide-react";
-import { MotionConfig } from "motion/react";
+import { CalendarDays, Ellipsis, House, Inbox, Landmark, Search, Settings, Trophy, Waypoints, X } from "lucide-react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandMark } from "@/components/icons";
 import { LineBullet } from "@/components/line-bullet";
+import { PointerGlow } from "@/components/fx/pointer-glow";
 import { ToastProvider } from "@/components/toast";
 import { NO_PROGRAM } from "@/lib/programs";
 import { CommandPalette, type LineGroup, type PaletteRepo } from "./command-palette";
@@ -23,10 +24,14 @@ const NAV = [
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
+const PRIMARY = NAV.slice(0, 4);
+const MORE = NAV.slice(4);
+
 export function AppShell({ children, groups, inboxCount }: { children: ReactNode; groups: LineGroup[]; inboxCount: number }) {
   const pathname = usePathname();
   const repos: PaletteRepo[] = groups.flatMap((g) => g.repos);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   useEffect(() => {
@@ -71,14 +76,21 @@ export function AppShell({ children, groups, inboxCount }: { children: ReactNode
                       href={href}
                       aria-current={isActive(href) ? "page" : undefined}
                       className={clsx(
-                        "flex items-center gap-3 rounded-[var(--radius-control)] px-3 py-2 text-sm font-semibold transition-colors",
-                        isActive(href) ? "bg-ink text-page" : "text-ink-2 hover:bg-panel-2 hover:text-ink",
+                        "relative flex items-center gap-3 rounded-[var(--radius-control)] px-3 py-2 text-sm font-semibold transition-colors",
+                        isActive(href) ? "text-page" : "text-ink-2 hover:bg-panel-2 hover:text-ink",
                       )}
                     >
-                      <Icon className="size-[18px]" strokeWidth={2} />
-                      <span className="flex-1">{label}</span>
+                      {isActive(href) && (
+                        <motion.span
+                          layoutId="nav-active"
+                          className="absolute inset-0 rounded-[var(--radius-control)] bg-ink"
+                          transition={{ type: "spring", stiffness: 520, damping: 40 }}
+                        />
+                      )}
+                      <Icon className="relative size-[18px]" strokeWidth={2} />
+                      <span className="relative flex-1">{label}</span>
                       {href === "/inbox" && inboxCount > 0 && (
-                        <span className={clsx("numerals min-w-5 rounded-full px-1.5 text-center text-xs", isActive(href) ? "bg-page text-ink" : "bg-ink text-page")}>
+                        <span className={clsx("numerals relative min-w-5 rounded-full px-1.5 text-center text-xs", isActive(href) ? "bg-page text-ink" : "bg-ink text-page")}>
                           {inboxCount}
                         </span>
                       )}
@@ -142,17 +154,54 @@ export function AppShell({ children, groups, inboxCount }: { children: ReactNode
           </main>
         </div>
 
-        {/* Mobile tab bar */}
-        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-          <ul className="grid grid-cols-7">
-            {NAV.map(({ href, label, icon: Icon }) => (
+        {/* Mobile tab bar: four daily destinations plus a More sheet */}
+        <AnimatePresence>
+          {moreOpen && (
+            <>
+              <motion.button
+                aria-label="Close menu"
+                className="fixed inset-0 z-40 bg-ink/30 backdrop-blur-[2px] lg:hidden"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setMoreOpen(false)}
+              />
+              <motion.div
+                role="dialog"
+                aria-label="More"
+                className="fixed inset-x-3 bottom-[calc(72px+env(safe-area-inset-bottom))] z-50 rounded-[var(--radius-panel)] border border-rule bg-panel p-2 shadow-float lg:hidden"
+                initial={{ opacity: 0, y: 16, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <ul>
+                  {MORE.map(({ href, label, icon: Icon }) => (
+                    <li key={href}>
+                      <Link href={href} onClick={() => setMoreOpen(false)} aria-current={isActive(href) ? "page" : undefined} className={clsx("flex items-center gap-3 rounded-[var(--radius-control)] px-3 py-3 text-[0.9375rem] font-semibold", isActive(href) ? "bg-ink text-page" : "text-ink hover:bg-panel-2")}>
+                        <Icon className="size-5" strokeWidth={2} />
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-1 border-t border-rule px-1 pt-2">
+                  <ThemeToggle />
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+        <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-50 border-t border-rule bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
+          <ul className="grid grid-cols-5">
+            {PRIMARY.map(({ href, label, icon: Icon }) => (
               <li key={href}>
                 <Link
                   href={href}
                   aria-current={isActive(href) ? "page" : undefined}
                   className={clsx("relative flex flex-col items-center gap-0.5 pb-2 pt-2.5 text-[0.6875rem] font-semibold", isActive(href) ? "text-ink" : "text-ink-3")}
                 >
-                  {isActive(href) && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-ink" />}
+                  {isActive(href) && <motion.span layoutId="tab-active" className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-ink" />}
                   <span className="relative">
                     <Icon className="size-5" strokeWidth={isActive(href) ? 2.25 : 1.9} />
                     {href === "/inbox" && inboxCount > 0 && (
@@ -163,9 +212,21 @@ export function AppShell({ children, groups, inboxCount }: { children: ReactNode
                 </Link>
               </li>
             ))}
+            <li>
+              <button
+                onClick={() => setMoreOpen((o) => !o)}
+                aria-expanded={moreOpen}
+                className={clsx("relative flex w-full flex-col items-center gap-0.5 pb-2 pt-2.5 text-[0.6875rem] font-semibold", moreOpen || MORE.some((m) => isActive(m.href)) ? "text-ink" : "text-ink-3")}
+              >
+                {MORE.some((m) => isActive(m.href)) && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-ink" />}
+                {moreOpen ? <X className="size-5" /> : <Ellipsis className="size-5" strokeWidth={1.9} />}
+                More
+              </button>
+            </li>
           </ul>
         </nav>
 
+        <PointerGlow />
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} groups={groups} />
       </ToastProvider>
     </MotionConfig>

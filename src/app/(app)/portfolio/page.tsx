@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { CountUp } from "@/components/fx/count-up";
 import { LineBullet } from "@/components/line-bullet";
 import { PortfolioExport } from "@/components/portfolio-export";
 import { getPortfolio } from "@/lib/data";
@@ -40,7 +41,7 @@ export default async function PortfolioPage() {
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-panel)] border border-rule bg-rule sm:grid-cols-3 lg:grid-cols-6">
         {stats.map((s) => (
           <div key={s.label} className="bg-panel px-4 py-4">
-            <dd className="numerals text-[2rem] leading-none">{s.value}</dd>
+            <dd><CountUp value={s.value} className="numerals text-[2rem] leading-none" /></dd>
             <dt className="mt-1.5 text-xs text-ink-3">{s.label}</dt>
           </div>
         ))}
