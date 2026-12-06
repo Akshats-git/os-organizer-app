@@ -80,7 +80,7 @@ Run it once per cycle. Sources are the GSoC archive API, the LFX Mentorship API,
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FAkshats-git%2Fos-organizer-app&env=DATABASE_URL,DATABASE_AUTH_TOKEN,APP_PASSWORD,SESSION_SECRET,INGEST_SECRET,GITHUB_TOKEN&envDescription=A%20Turso%20database%2C%20a%20login%20password%2C%20random%20secrets%20and%20a%20GitHub%20token&envLink=https%3A%2F%2Fgithub.com%2FAkshats-git%2Fos-organizer-app%23deploy-free)
 
-The web app runs on **Vercel** and the database on **Turso** (hosted libSQL, the same engine as the local file). Both have free plans. After the first deploy, open **Settings**: its setup check lists what is still missing. A fresh hosted database starts with no programs, so run `pnpm dates:sync` against it once (set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` in your shell first).
+The web app runs on **Vercel** and the database on **Turso** (hosted libSQL, the same engine as the local file). Both have free plans. After the first deploy, open **Settings**: its setup check lists what is still missing. Every deploy runs `pnpm dates:sync` before building (see `vercel.json`), so the hosted database picks up new programs and dates from `src/data/program-dates.json` on its own.
 
 1. **Database.** Create a Turso database and copy its URL (`libsql://…`) and a token. Then copy your local data across:
    ```bash
