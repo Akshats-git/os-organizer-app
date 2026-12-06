@@ -4,10 +4,11 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { LineBullet } from "@/components/line-bullet";
-import { AddEvent, CopyField, EventControls } from "@/components/program-widgets";
+import { AddEvent, AddProgram, CopyField, EventControls, RemoveProgram } from "@/components/program-widgets";
 import type { ProgramEvent } from "@/db/schema";
 import { getPrograms } from "@/lib/data";
 import { programShortName } from "@/lib/programs";
+import { programSeed } from "@/lib/program-dates";
 import { daysUntil, formatDate } from "@/lib/time";
 import Link from "next/link";
 
@@ -49,6 +50,9 @@ export default async function ProgramsPage() {
         <p className="mt-2 max-w-[62ch] text-ink-2">
           The next twelve months. Dates marked estimated follow last year’s pattern. Confirm or correct each one when its program publishes the official timeline.
         </p>
+        <div className="mt-4">
+          <AddProgram />
+        </div>
       </header>
 
       <section aria-labelledby="season-title" className="panel px-4 pb-5 pt-4 sm:px-6">
@@ -153,8 +157,9 @@ export default async function ProgramsPage() {
                   })}
                 </ol>
               )}
-              <div className="mt-1">
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
                 <AddEvent programId={p.id} />
+                {!programSeed(p.id) && <RemoveProgram id={p.id} name={p.name} />}
               </div>
             </section>
           ))}

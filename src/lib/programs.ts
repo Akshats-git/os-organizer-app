@@ -10,6 +10,7 @@ const SHORT_NAMES: Record<string, string> = {
   sob: "Summer of Bitcoin",
   outreachy: "Outreachy",
   esoc: "ESoC",
+  openssf: "OpenSSF",
 };
 
 export const programShortName = (p: { id: string; name: string }) => SHORT_NAMES[p.id] ?? p.name;

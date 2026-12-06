@@ -2,7 +2,7 @@
 
 import { Check, Copy, Plus, X } from "lucide-react";
 import { useState } from "react";
-import { addProgramEvent, confirmProgramEvent, deleteProgramEvent } from "@/app/actions";
+import { addProgram, addProgramEvent, confirmProgramEvent, deleteProgram, deleteProgramEvent } from "@/app/actions";
 import { useToast } from "./toast";
 import { useAction } from "./use-action";
 
@@ -19,6 +19,51 @@ export function EventControls({ id, estimated }: { id: number; estimated: boolea
         <X className="size-3.5" />
       </button>
     </span>
+  );
+}
+
+export function AddProgram() {
+  const [open, setOpen] = useState(false);
+  const { run, pending } = useAction();
+  if (!open)
+    return (
+      <button onClick={() => setOpen(true)} className="btn btn-quiet">
+        <Plus className="size-3.5" /> Add a program
+      </button>
+    );
+  return (
+    <form
+      className="panel mt-4 grid gap-2 p-4 sm:grid-cols-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        run(
+          () => addProgram({ name: String(f.get("name")), url: String(f.get("url") ?? ""), summary: String(f.get("summary") ?? "") }),
+          () => setOpen(false),
+        );
+      }}
+    >
+      <input name="name" placeholder="OpenSSF Mentorship" required autoFocus className="field" aria-label="Program name" />
+      <input name="url" type="url" placeholder="https://openssf.org/…" className="field" aria-label="Website" />
+      <input name="summary" placeholder="One line on how it works (optional)" className="field sm:col-span-2" aria-label="Summary" />
+      <span className="flex gap-2 sm:col-span-2">
+        <button disabled={pending} className="btn btn-primary">Add program</button>
+        <button type="button" onClick={() => setOpen(false)} className="btn btn-ghost">Cancel</button>
+      </span>
+    </form>
+  );
+}
+
+export function RemoveProgram({ id, name }: { id: string; name: string }) {
+  const { run, pending } = useAction();
+  return (
+    <button
+      disabled={pending}
+      onClick={() => confirm(`Remove ${name} and its dates? Your lines stay, filed under no program.`) && run(() => deleteProgram(id))}
+      className="btn btn-ghost px-2 text-xs text-ink-3"
+    >
+      <X className="size-3.5" /> Remove program
+    </button>
   );
 }
 

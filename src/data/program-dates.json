@@ -6,6 +6,7 @@
     { "id": "lfx", "name": "LFX Mentorship", "url": "https://mentorship.lfx.linuxfoundation.org", "summary": "Linux Foundation and CNCF projects, three terms a year. Apply per project with a resume and cover letter." },
     { "id": "sob", "name": "Summer of Bitcoin", "url": "https://www.summerofbitcoin.org", "summary": "Bitcoin and Lightning projects. A qualification round comes before the proposal." },
     { "id": "outreachy", "name": "Outreachy", "url": "https://www.outreachy.org", "summary": "Paid internships for people underrepresented in tech. Initial application, then a contribution period." },
+    { "id": "openssf", "name": "OpenSSF Mentorship", "url": "https://openssf.org/blog/2026/12/04/apply-now-openssf-winter-spring-2027-mentorship-opportunities/", "summary": "Open Source Security Foundation projects, run through LFX Mentorship. 12-week terms. Apply to up to three projects, each with its own cover letter." },
     { "id": "esoc", "name": "ESoC", "url": null, "summary": "Add this cycle's dates when they're published." }
   ],
   "events": [
@@ -22,6 +23,10 @@
     { "programId": "sob", "title": "Qualification round ends", "date": "2027-02-28", "kind": "deadline", "estimated": true },
     { "programId": "sob", "title": "Proposal deadline", "date": "2027-04-05", "kind": "deadline", "estimated": true },
     { "programId": "sob", "title": "Results", "date": "2027-05-01", "kind": "result", "estimated": true },
+    { "programId": "openssf", "title": "Winter–Spring applications open", "date": "2026-12-04", "kind": "open", "estimated": false },
+    { "programId": "openssf", "title": "Winter–Spring applications close", "date": "2026-12-17", "kind": "deadline", "estimated": false },
+    { "programId": "openssf", "title": "Accept and decline notices", "date": "2027-01-08", "kind": "result", "estimated": false },
+    { "programId": "openssf", "title": "Winter–Spring term begins", "date": "2027-01-18", "kind": "coding", "estimated": false },
     { "programId": "outreachy", "title": "Initial applications open", "date": "2027-01-13", "kind": "open", "estimated": true },
     { "programId": "outreachy", "title": "Initial applications close", "date": "2027-02-03", "kind": "deadline", "estimated": true },
     { "programId": "outreachy", "title": "Final applications due", "date": "2027-04-01", "kind": "deadline", "estimated": true }

@@ -11,6 +11,7 @@ import { runSync } from "@/lib/github";
 import { fileItem, type FileAs } from "@/lib/ingest";
 import { suggestCode } from "@/lib/lines";
 import { parseLink } from "@/lib/links";
+import { PROGRAM_SEEDS } from "@/lib/program-dates";
 import { requireAuth } from "@/lib/require-auth";
 import { nextStage, WORKFLOW_STATIONS } from "@/lib/stages";
 import { MAX_TEMPLATE_LENGTH, TEMPLATE_KEYS, templateSettingKey, type TemplateKey } from "@/lib/templates";
@@ -273,6 +274,34 @@ export async function toggleLoopCheck(loopId: number, item: string): Promise<Act
   await db.update(loops).set({ checked: next }).where(eq(loops.id, loopId));
   revalidatePath("/", "layout");
   return { ok: true, message: "" };
+}
+
+/** Ids the URL /programs/[id] and the repo program picker rely on: lowercase words joined by dashes. */
+const programSlug = (name: string) =>
+  name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+
+export async function addProgram(input: { name: string; url?: string; summary?: string }): Promise<ActionResult> {
+  await requireAuth();
+  const name = input.name.trim();
+  const id = programSlug(name);
+  if (!name || !id) return fail("Give the program a name.");
+  const url = input.url?.trim() || null;
+  if (url && !/^https?:\/\/\S+$/i.test(url)) return fail("The website should start with http:// or https://.");
+  const taken = await db.query.programs.findFirst({ where: eq(programs.id, id) });
+  if (taken) return fail(`${taken.name} is already on your list.`);
+  await db.insert(programs).values({ id, name, url, summary: input.summary?.trim() || null });
+  return done(`Added ${name}. Add its dates below.`);
+}
+
+/** Only programs you added yourself: shared ones come back on the next `pnpm dates:sync`. */
+export async function deleteProgram(id: string): Promise<ActionResult> {
+  await requireAuth();
+  if (PROGRAM_SEEDS.some((p) => p.id === id)) return fail("This program comes from the shared list, so it can’t be removed here.");
+  await db.update(repos).set({ programId: null }).where(eq(repos.programId, id));
+  await db.update(orgs).set({ programId: null }).where(eq(orgs.programId, id));
+  await db.delete(programEvents).where(eq(programEvents.programId, id));
+  await db.delete(programs).where(eq(programs.id, id));
+  return done("Program removed. Its lines now have no program.");
 }
 
 export async function addProgramEvent(input: { programId: string; title: string; date: string; kind: "open" | "deadline" | "announce" | "coding" | "result" }): Promise<ActionResult> {
